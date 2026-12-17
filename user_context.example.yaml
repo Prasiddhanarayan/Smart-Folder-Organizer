@@ -1,0 +1,55 @@
+# Example Personal Context Profile for Smart Folder Organizer
+# Copy this file to `user_context.yaml` and fill in your own details (gitignored by default).
+
+owner:
+  first_name: "Alex"
+  full_name: "Alex Morgan"
+
+people:
+  - name: "Alex"
+    relation: "self"
+
+education:
+  school:
+    exams: ["High School", "SAT"]
+    graduation_year: 2018
+  undergrad:
+    institution: "State University"
+    short_name: "State_Univ"
+    aliases: ["State University"]
+    graduation_year: 2022
+  mba:
+    institution: "Business School"
+    short_name: "BSchool"
+    program: "MBA 2024-26"
+    entrance_exam: "GMAT 2023"
+    other_offers: []
+
+organization_aliases:
+  Acme:
+    - "Acme"
+    - "Acme Corp Private Limited"
+  Globex:
+    - "Globex"
+    - "Globex Technologies LLC"
+
+naming_preferences:
+  owner_prefixed_categories:
+    - "Education Docs/School"
+    - "Education Docs/Undergrad"
+    - "IDs"
+  owner_prefixed_keywords:
+    - "scorecard"
+    - "marksheet"
+    - "admit"
+    - "degree"
+    - "passport"
+    - "id_card"
+  org_prefixed_categories:
+    - "Job Docs/Payslips"
+    - "Job Docs/Tax & EPFO"
+    - "Job Docs/Offers & Letters"
+    - "Education Docs/MBA"
+    - "Education Docs/Other"
+    - "Mixed Receipts"
+    - "Tickets & Travel"

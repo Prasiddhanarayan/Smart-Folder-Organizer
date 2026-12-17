@@ -1,0 +1,43 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Logs & temp files
+*.log
+tmp/
+
+# Local test, reference, personal context, & organizer output files
+test_inbox/
+sorted_output/
+reference_faces/
+models/
+_Duplicates_Removed/
+history.json
+user_context.yaml
+
+# Demo raw recordings (commit compressed demo/demo.mp4 instead)
+demo/*.mov
+
+# OS & editor files
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,359 @@
+version: 2
+paths:
+  inbox: test_inbox
+  output: sorted_output
+  review_folder: Needs_Review
+  duplicates_folder: _Duplicates_Removed
+  reference_faces_dir: reference_faces
+  user_context_file: user_context.yaml
+naming:
+  allowed_date_formats:
+  - '%Y-%m-%d'
+  - '%Y-%m'
+  - '%Y'
+  fallback_date: '0000-00-00'
+  max_length: 56
+  separator: _
+  strip_special_chars: true
+  patterns:
+    personal_documents: '{owner}_{doc_name}_{date}'
+    org_documents: '{org}_{doc_name}_{date}'
+    images: '{image_desc_max_4_words}_{date}'
+    videos: '{clean_name}_{date}'
+    audio: '{clean_name}_{date}'
+    installers: '{clean_name}_{date}'
+    other_deterministic: '{clean_name}_{date}'
+  date_extraction_priority:
+    documents:
+    - document_content_date
+    - filename_date
+    - file_modified_date
+    images:
+    - exif_date_taken
+    - filename_date
+    - file_modified_date
+archives:
+  unzip_enabled: true
+  supported_extensions:
+  - .zip
+  - .tar
+  - .tgz
+  - .tar.gz
+  - .tbz2
+  - .tar.bz2
+  - .txz
+  - .tar.xz
+  max_extracted_files: 100
+  max_extracted_mb: 500
+  source_archive_action: keep_in_inbox_unmodified
+duplicates:
+  enabled: true
+  hash_algorithm: sha256
+  strategy: keep_latest_only
+  latest_tiebreaker:
+  - file_modified_time
+  - filename_date
+  older_duplicates_action: move_to_duplicates_folder
+  possibly_redundant_enabled: true
+  possibly_redundant_subfolder: Possibly Redundant
+classification:
+  confidence_threshold: 75
+  fallback_category: Needs_Review
+  document_over_image: true
+  screenshot_policy: by_content
+  priority_rules:
+  - Education Docs, Job Docs, and IDs are strictly LONG-TERM permanent records.
+  - 'Receipts, fee payment confirmations, and payment status proofs are SHORT-TERM
+    transactional docs: always route them to Mixed Receipts, even if issued by a university/IIM
+    or employer.'
+  - Student ID cards, employee ID cards, UAN cards, PAN, passport, and birth certificates
+    always route to IDs (even if saved as .jpg/.png).
+  - Payslips, tax computations, Form 16, EPFO passbooks, offer letters, employment
+    agreements, relieving letters, and resignation letters always route to Job Docs
+    (under the matching subfolder).
+  - Marksheets, degree certificates, entrance exam scorecards, and admission offers
+    always route to Education Docs (under the matching subfolder).
+  - Flight/train/bus tickets, boarding passes, visas, and hotel bookings always route
+    to Tickets & Travel.
+face_recognition:
+  enabled: true
+  reference_folders:
+    Prasiddha: reference_faces/Prasiddha
+    Apurva: reference_faces/Apurva
+  routing_rules:
+    only_prasiddha: Images/Prasiddha's Images
+    only_apurva: Images/Apurva's Images
+    prasiddha_and_apurva: Images/Prasiddha & Apurva
+    prasiddha_with_others_or_group: Images/Prasiddha's Friends Images
+    no_faces: use_vlm_for_screenshots_cinematic_or_others
+categories:
+  Education_Docs:
+    type: document
+    retention: long_term
+    folder: Education Docs
+    description: 'Long-term academic records ONLY: marksheets, degree certificates,
+      scorecards, entrance exam results, and admission offer letters. Do NOT put fee
+      payment receipts here (those go to Mixed Receipts).'
+    subcategories:
+      School:
+        folder: Education Docs/School
+        description: Class 10 (SSC), Class 12 (HSC), board passing certificates, and
+          school transcripts ONLY.
+        examples:
+        - Prasiddha_Class_10_Marksheet_2015.pdf
+        - Prasiddha_Class_12_Marksheet_2017.pdf
+      Undergrad:
+        folder: Education Docs/Undergrad
+        description: Undergraduate entrance exams (JEE Main, JEE Advanced, JoSAA seat
+          allocation/rank lists), college semester marksheets, graduation scorecards,
+          and bachelor's degree certificates.
+        examples:
+        - Prasiddha_JEE_Advanced_Admit_Card_2017.pdf
+        - Prasiddha_IIT_Roorkee_Degree_2021.pdf
+        - Prasiddha_Graduation_Sem1_Marksheet_2018.pdf
+      MBA:
+        folder: Education Docs/MBA
+        description: MBA / PGP admission offer letters (e.g., IIMA, IIMB), B-school
+          transcripts, and postgraduate academic records.
+        examples:
+        - IIM_Bangalore_PGP_Admission_Offer_2024-05.pdf
+        - IIM_Ahmedabad_PGP_Admission_Offer_2024-04.pdf
+      Other:
+        folder: Education Docs/Other
+        description: Professional certifications, online course certificates, or long-term
+          academic records that do not fit School, Undergrad, or MBA.
+        examples:
+        - AWS_Solutions_Architect_Certificate_2024-08.pdf
+  Job_Docs:
+    type: document
+    retention: long_term
+    folder: Job Docs
+    description: Long-term career, compensation, tax, and employment records.
+    subcategories:
+      Payslips:
+        folder: Job Docs/Payslips
+        description: Monthly salary slips, full-and-final settlement payslips, and
+          bonus statements.
+        examples:
+        - Monthly_Payslip_2024-04.pdf
+        - Final_Settlement_Payslip_2024-06.pdf
+      Tax_and_EPFO:
+        folder: Job Docs/Tax & EPFO
+        description: Tax computation sheets, Form 16, ITR acknowledgments, EPFO passbooks,
+          and provident fund statements.
+        examples:
+        - Tax_Computation_2024-06.pdf
+        - EPFO_Passbook_2024-06.pdf
+      Offers_and_Letters:
+        folder: Job Docs/Offers & Letters
+        description: Job offer letters, employment agreements, appointment letters,
+          resignation acceptances, relieving letters, experience certificates, and
+          no-dues declarations.
+        examples:
+        - Offer_Letter_2024-01-17.pdf
+        - Employment_Agreement_2024-01.pdf
+        - Relieving_Letter_2024-06.pdf
+  IDs:
+    type: document
+    retention: long_term
+    folder: IDs
+    description: 'Long-term government and institutional identity documents: passport,
+      PAN card, Aadhaar, birth certificate, UAN card, driving license, voter ID, and
+      student/employee ID cards (PDF or image).'
+    examples:
+    - PAN_Card_2024-05-21.pdf
+    - Passport_2024-05-21.pdf
+    - UAN_Card_2024-05.jpeg
+    - IIMA_Student_ID_Card_2024-07.pdf
+  Mixed_Receipts:
+    type: document
+    retention: short_term
+    folder: Mixed Receipts
+    description: 'Short-term transactional documents: all payment receipts, university/tuition
+      fee receipts, payment status screenshots, utility/phone/rent bills, purchase
+      invoices, and bank transaction proofs.'
+    examples:
+    - IIM_Ahmedabad_Fee_Payment_Receipt_2024-05.pdf
+    - Amazon_Order_Receipt_2024-08-14.pdf
+  Tickets_and_Travel:
+    type: document
+    retention: short_term
+    folder: Tickets & Travel
+    description: Flight tickets, train/bus bookings, boarding passes, hotel confirmations,
+      visas, and travel itineraries.
+    examples:
+    - IndiGo_Flight_Ticket_2024-09-20.pdf
+    - Marriott_Hotel_Booking_2024-10-02.pdf
+  Images:
+    type: image
+    retention: media
+    folder: Images
+    description: Photos, non-document screenshots, and visual media routed into the
+      best matching subfolder below.
+    subcategories:
+      Screenshots:
+        folder: Images/Screenshots
+        description: General screen captures from Mac/phone, chat screenshots, app
+          UI captures, and reference screenshots that are NOT receipts, tickets, IDs,
+          or academic/job records.
+        examples:
+        - WhatsApp_Trip_Plan_Chat_2025-06-12.png
+        - LinkedIn_PM_Job_Posting_2025-05-03.png
+      Prasiddha_Images:
+        folder: Images/Prasiddha's Images
+        description: Personal photos primarily featuring Prasiddha alone (portraits,
+          selfies, or candid solo shots).
+        examples:
+        - Prasiddha_IIMA_Campus_Portrait_2025-09-15.jpg
+      Apurva_Images:
+        folder: Images/Apurva's Images
+        description: Photos primarily featuring Apurva alone (portraits, selfies,
+          or photos clearly belonging to Apurva).
+        examples:
+        - Apurva_Smiling_Cafe_Portrait_2025-10-10.png
+      Prasiddha_and_Apurva:
+        folder: Images/Prasiddha & Apurva
+        description: Couple photos featuring both Prasiddha and Apurva together.
+        examples:
+        - Prasiddha_Apurva_Video_Call_2025-10-10.png
+        - Prasiddha_Apurva_Cafe_Dinner_2025-09-14.jpg
+      Prasiddha_Friends_Images:
+        folder: Images/Prasiddha's Friends Images
+        description: Group photos or candid shots featuring Prasiddha with friends
+          or photos of friends.
+        examples:
+        - Friends_Goa_Beach_Group_2025-01-22.jpg
+      Cinematic_Images:
+        folder: Images/Cinematic Images
+        description: High-quality non-face photography such as landscapes, architecture,
+          street photography, sunsets, nature, food, or aesthetic wallpapers.
+        examples:
+        - Golden_Hour_Beach_Sunset_2025-08-12.jpg
+        - Misty_Himalayan_Mountain_Road_2025-07-04.jpg
+      Others:
+        folder: Images/Others
+        description: Miscellaneous images, memes, diagrams, graphics, or photos that
+          do not fit any other image subcategory.
+        examples:
+        - System_Architecture_Flowchart_Diagram_2025-11-02.png
+  Videos:
+    type: video
+    retention: media
+    routing: by_extension
+    folder: Videos
+    extensions:
+    - .mp4
+    - .mov
+    - .mkv
+    - .avi
+    - .webm
+    - .m4v
+    - .wmv
+    - .flv
+    description: Video clips, screen recordings, and movies — routed instantly by
+      extension.
+    examples:
+    - Screen_Recording_2025-10-10.mov
+    - Videos_2025-08-12.mp4
+  Audio:
+    type: audio
+    retention: media
+    routing: by_extension
+    folder: Audio
+    extensions:
+    - .mp3
+    - .m4a
+    - .wav
+    - .aac
+    - .flac
+    - .ogg
+    - .opus
+    - .wma
+    - .aiff
+    description: Voice memos, recordings, podcasts, and audio tracks — routed instantly
+      by extension.
+    examples:
+    - Voice_Memo_2025-12-16.m4a
+    - Audio_2025-10-10.mp3
+  Installers:
+    type: installer
+    retention: short_term
+    routing: by_extension
+    folder: Installers
+    extensions:
+    - .dmg
+    - .pkg
+    - .exe
+    - .msi
+    - .iso
+    - .deb
+    - .rpm
+    - .apk
+    description: Mac/Windows/mobile software installers and disk images — keeps the
+      app name intact.
+    examples:
+    - Ollama_2025-12-15.dmg
+    - VSCode_Setup_2025-11-02.pkg
+  Archives:
+    type: archive
+    retention: short_term
+    routing: by_extension
+    folder: Archives
+    extensions:
+    - .rar
+    - .7z
+    - .gz
+    - .bz2
+    - .xz
+    description: Archives in formats requiring external tools (.zip and .tar/.tar.gz/.tgz/.tar.bz2/.tar.xz
+      are auto-extracted and their contents sorted).
+    examples:
+    - Legacy_Backup_2025-09-01.rar
+  Ebooks:
+    type: ebook
+    retention: long_term
+    routing: by_extension
+    folder: Ebooks
+    extensions:
+    - .epub
+    - .mobi
+    - .azw3
+    description: Digital books and e-reader files.
+    examples:
+    - Atomic_Habits_2025-04-10.epub
+  Design_and_Fonts:
+    type: design
+    retention: media
+    routing: by_extension
+    folder: Design & Fonts
+    extensions:
+    - .svg
+    - .psd
+    - .ai
+    - .sketch
+    - .fig
+    - .ttf
+    - .otf
+    - .woff
+    - .woff2
+    description: Vector graphics, design source files, and font files.
+    examples:
+    - Brand_Logo_2025-07-01.svg
+  Code_and_Scripts:
+    type: code
+    retention: long_term
+    routing: by_extension
+    folder: Code & Scripts
+    extensions:
+    - .py
+    - .ipynb
+    - .js
+    - .ts
+    - .jsx
+    - .tsx
+    - .sh
+    - .sql
+    - .css
+    description: Standalone source code files, notebooks, and scripts.
+    examples:
+    - Analysis_Notebook_2025-11-20.ipynb
